@@ -53,6 +53,7 @@ Other AI apps that support local MCP servers take the same two things: the comma
 - *"Add a circle in the middle, from 0 to 8 seconds, and make its size pulse with the music."*
 - *"Put the photo on the stage for the first 10 seconds and show it through the circle."*
 - *"Add loops over each of my four photos that repeat for ever, on MIDI notes 60, 62, 64 and 65."*
+- *"Draw a neon jellyfish, put it in the middle, and make it pulse with the music."*
 - *"Import ~/Downloads/badge.png and put it in the top right corner."*
 - *"Look at the stage at 4 seconds. Is the text readable?"*
 
@@ -60,8 +61,11 @@ Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
 
 ## Pictures made by Claude
 
-`import_image` takes a PNG either way:
+`import_image` takes a picture three ways:
 
+- **A drawing as SVG** (nothing to download, so the one for Claude Desktop chats). Claude writes the drawing as
+  text and SToV-Pro draws it to a PNG, transparent where nothing is drawn. Self-contained and still: no linked
+  pictures, web fonts, scripts or animation. Good for shapes, logos, icons, scenes and lettering, not photos.
 - **A file on this Mac** (best). Claude Code saves its pictures here, so it can pass the path. A picture made in a
   Claude Desktop or claude.ai chat is in Claude's online workspace: download it, then give Claude its path.
 - **The picture in the call,** as base64. Claude has to write it out character by character, so small ones only.
@@ -76,5 +80,5 @@ Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
   file it made at once. Better: a Swift option to save it elsewhere (`stov_swift`, `exportStagePng`).
 - **Not yet as tools:** keyframes, filters, text styling, importing video or audio, saving, rendering, stovpy scripts, and
   `get_guide`.
-- **Tested** end to end (`tests/e2e/test_ai_connector.py`, 9 tests) through the helper exactly as an AI app talks
+- **Tested** end to end (`tests/e2e/test_ai_connector.py`, 10 tests) through the helper exactly as an AI app talks
   to it; not yet tried with a second AI app.

@@ -83,7 +83,7 @@ and every tool that changes the project returns the changed clip(s) as `get_clip
 | `set_mask` | `clip_id`, `mask_clip_id` or `null` | Both clips' mask settings |
 | `add_filter` / `update_filter` / `remove_filter` | `clip_id`, filter type and settings | The clip's filters |
 | `set_loops` | list of `{start, end, count, midi_note?, midi_pc?}` | The loops |
-| `import_image` (built) | `path` (a PNG on the user's Mac) or `data` (a PNG as base64), `name?` | The new library asset, for `add_clip`. SToV-Pro only. PNGs only, 20 MB and 8192 px a side at most; the app keeps its own copy; the same picture again is the same asset. Other media (video, audio): not yet; the person imports, as now. |
+| `import_image` (built) | one of `svg` (a drawing as SVG text, with `width?`: drawn to a PNG in the editor, nothing in it run or fetched), `path` (a PNG on the user's Mac) or `data` (a PNG as base64); `name?` | The new library asset, for `add_clip`. SToV-Pro only. PNGs only, 20 MB and 8192 px a side at most; the app keeps its own copy; the same picture again is the same asset. Other media (video, audio): not yet; the person imports, as now. |
 | `set_project` | any of: `length`, `page_size`, `background`, `audio_asset_id` | The project summary |
 | `build_from_script` | a **stovpy** Timeline script | The whole project, replaced (one undo step). For large arrangements, where one script beats fifty tool calls; it's what the built-in AI's server already runs. |
 
