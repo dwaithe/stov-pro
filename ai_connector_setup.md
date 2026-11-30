@@ -9,7 +9,7 @@ install (step 3) exist. The design is in `ai_connector_design.md`.
   runs each call in the editor with the editing layer (`window.stovAgent`). Its port and secret are in
   `~/Library/Application Support/SToV-Pro/ai-connector.json` (readable by you only).
 - **`tools/stov_mcp.js`**: the MCP server Claude Desktop starts. No packages; any Node will do.
-- Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `add_clip`, `update_clip`, `remove_clip`,
+- Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `update_clip`, `remove_clip`,
   `connect_to_signal`, `disconnect_property`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`, `redo`,
   `get_stage_image` (drawn by SToV-Pro's renderer).
 
@@ -53,17 +53,28 @@ Other AI apps that support local MCP servers take the same two things: the comma
 - *"Add a circle in the middle, from 0 to 8 seconds, and make its size pulse with the music."*
 - *"Put the photo on the stage for the first 10 seconds and show it through the circle."*
 - *"Add loops over each of my four photos that repeat for ever, on MIDI notes 60, 62, 64 and 65."*
+- *"Import ~/Downloads/badge.png and put it in the top right corner."*
 - *"Look at the stage at 4 seconds. Is the text readable?"*
 
 Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
 
+## Pictures made by Claude
+
+`import_image` takes a PNG either way:
+
+- **A file on this Mac** (best). Claude Code saves its pictures here, so it can pass the path. A picture made in a
+  Claude Desktop or claude.ai chat is in Claude's online workspace: download it, then give Claude its path.
+- **The picture in the call,** as base64. Claude has to write it out character by character, so small ones only.
+
 ## Known limits of the prototype
+
+- **The packaged app doesn't include the helper yet:** `package.json` leaves `tools/` out of the build (step 3).
 
 - **No switch, banner or Stop button in the app yet,** and no one-click install (step 3).
 - **Account only:** a Pro licence isn't checked (open question 1 in the design doc).
 - **Stage pictures** come from the renderer's Export Stage, which saves to the Desktop; the bridge removes the
   file it made at once. Better: a Swift option to save it elsewhere (`stov_swift`, `exportStagePng`).
-- **Not yet as tools:** keyframes, filters, text styling, importing, saving, rendering, stovpy scripts, and
+- **Not yet as tools:** keyframes, filters, text styling, importing video or audio, saving, rendering, stovpy scripts, and
   `get_guide`.
-- **Tested** end to end (`tests/e2e/test_ai_connector.py`, 6 tests) through the helper exactly as an AI app talks
-  to it; **not yet tried in Claude Desktop itself**, or a second AI app.
+- **Tested** end to end (`tests/e2e/test_ai_connector.py`, 9 tests) through the helper exactly as an AI app talks
+  to it; not yet tried with a second AI app.

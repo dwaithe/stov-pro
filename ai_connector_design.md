@@ -83,7 +83,7 @@ and every tool that changes the project returns the changed clip(s) as `get_clip
 | `set_mask` | `clip_id`, `mask_clip_id` or `null` | Both clips' mask settings |
 | `add_filter` / `update_filter` / `remove_filter` | `clip_id`, filter type and settings | The clip's filters |
 | `set_loops` | list of `{start, end, count, midi_note?, midi_pc?}` | The loops |
-| `import_media` | `path`: a file on the Mac (SToV-Pro only; on the website the person imports, as now) | The new asset |
+| `import_image` (built) | `path` (a PNG on the user's Mac) or `data` (a PNG as base64), `name?` | The new library asset, for `add_clip`. SToV-Pro only. PNGs only, 20 MB and 8192 px a side at most; the app keeps its own copy; the same picture again is the same asset. Other media (video, audio): not yet; the person imports, as now. |
 | `set_project` | any of: `length`, `page_size`, `background`, `audio_asset_id` | The project summary |
 | `build_from_script` | a **stovpy** Timeline script | The whole project, replaced (one undo step). For large arrangements, where one script beats fifty tool calls; it's what the built-in AI's server already runs. |
 
@@ -281,7 +281,7 @@ stovpy is in the `soundtovision-api` repo, which isn't on either computer, so it
 - **No deleting outside the project.** The tools change the open project, which undo covers; `remove_clip` is
   the only delete. Saving over an existing file or project asks for a new name unless the AI is told to replace
   it.
-- **Imports:** `import_media` on SToV-Pro reads a file the user names; it doesn't list folders.
+- **Imports:** `import_image` reads a file the assistant names, and only if it's a real PNG; it doesn't list folders.
 - **Rate limits** on the website connector, per account.
 
 ---
