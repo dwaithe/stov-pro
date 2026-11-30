@@ -55,7 +55,6 @@ Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
 
 - **Not yet tried:** the Install window in Claude Desktop; the copied lines from a signed, built app (macOS won't run
   an unsigned one; they're tested from the repo); a second AI app.
-- **Building:** `package.json` packs `tests/` into the app. On the mini that's 61 GB of recordings, and the build fails.
 - **Stage pictures:** their colours are off (a pure red came back as 214, 50, 22). The renderer saves them to the
   Desktop; the bridge removes the file it made at once. Better: a Swift option to save it elsewhere (`stov_swift`,
   `exportStagePng`).
