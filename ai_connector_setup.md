@@ -1,51 +1,32 @@
-# Trying the SToV-Pro AI connector (prototype)
+# The SToV-Pro AI connector
 
-How to use the step 2 prototype with Claude Desktop, by hand, before the settings switch and the one-click
-install (step 3) exist. The design is in `ai_connector_design.md`.
+How to use SToV-Pro with Claude, or another AI app on the same Mac. The design is in `ai_connector_design.md`.
 
 ## What's in it
 
-- **`agent_bridge.js`** (SToV-Pro's main process): listens on `127.0.0.1` only, while the connector is on, and
-  runs each call in the editor with the editing layer (`window.stovAgent`). Its port and secret are in
-  `~/Library/Application Support/SToV-Pro/ai-connector.json` (readable by you only).
-- **`tools/stov_mcp.js`**: the MCP server Claude Desktop starts. No packages; any Node will do.
-- Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `update_clip`, `remove_clip`,
-  `connect_to_signal`, `disconnect_property`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`, `redo`,
-  `get_stage_image` (drawn by SToV-Pro's renderer).
+- **`ai_connector.js`** (SToV-Pro's main process): AI Assistants, its window (`ai_connector.html`), the state in the
+  tab bar, and installing the helper in AI apps.
+- **`agent_bridge.js`**: listens on `127.0.0.1` only, while AI Assistants is on, and runs each call in the editor
+  with the editing layer (`window.stovAgent`). Its port and secret are in
+  `~/Library/Application Support/SToV-Pro/ai-connector.json` (readable by you only, new each time).
+- **`tools/stov_mcp.js`**: the helper, the MCP server the AI app starts. In the built app: `Resources/stov_mcp.js`.
+- Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `update_clip`,
+  `remove_clip`, `connect_to_signal`, `disconnect_property`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`,
+  `redo`, `get_stage_image` (drawn by SToV-Pro's renderer).
 
-## 1. Turn the connector on in SToV-Pro
+## 1. Turn it on
 
-There's no switch in the app yet. With SToV-Pro running from the repo (`npm start`), open the editor's developer
-console and run:
+In SToV-Pro: the account menu (the gear), **AI Assistants**, and turn on the switch. It stays on until you turn it
+off there or press **Stop** in the tab bar, which shows who is working. You must be signed in.
 
-```js
-await window.electron.aiConnector.set(true)
-```
+## 2. Add it to your AI app
 
-It stays on (kept in the app's settings) until you run it with `false`. SToV-Pro must be **signed in**: without
-an account, every tool answers "Sign in to Sound to Vision..." and SToV-Pro opens its sign-in.
+- **Claude Desktop:** press **Add to Claude** and choose Install in the window Claude opens. If you added Sound to
+  Vision by hand before (`claude_desktop_config.json`), take those lines out first, or Claude has its tools twice.
+- **Claude Code and others:** open **Other AI apps** and copy the command or the lines. They run the helper with
+  SToV-Pro's own program, so Node needn't be installed.
 
-## 2. Add it to Claude Desktop
-
-Claude Desktop: **Settings, Developer, Edit Config**. That opens `claude_desktop_config.json`; add the server
-(merge with what's there):
-
-```json
-{
-  "mcpServers": {
-    "sound-to-vision": {
-      "command": "/opt/homebrew/bin/node",
-      "args": ["/Users/dominicwaithe/Documents/xprojects/soundtovision-pro/tools/stov_mcp.js"]
-    }
-  }
-}
-```
-
-The paths are the mini's: use `which node` for the first on another Mac, and that Mac's copy of the repo for the
-second. Quit Claude Desktop completely and open it again. **Sound to Vision** then appears in the conversation's
-tools list.
-
-Other AI apps that support local MCP servers take the same two things: the command (`node`) and the script's path.
+After an update of SToV-Pro with new tools, press **Add to Claude** again.
 
 ## 3. Things to ask
 
@@ -70,15 +51,15 @@ Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
   Claude Desktop or claude.ai chat is in Claude's online workspace: download it, then give Claude its path.
 - **The picture in the call,** as base64. Claude has to write it out character by character, so small ones only.
 
-## Known limits of the prototype
+## Known limits
 
-- **The packaged app doesn't include the helper yet:** `package.json` leaves `tools/` out of the build (step 3).
-
-- **No switch, banner or Stop button in the app yet,** and no one-click install (step 3).
-- **Account only:** a Pro licence isn't checked (open question 1 in the design doc).
-- **Stage pictures** come from the renderer's Export Stage, which saves to the Desktop; the bridge removes the
-  file it made at once. Better: a Swift option to save it elsewhere (`stov_swift`, `exportStagePng`).
-- **Not yet as tools:** keyframes, filters, text styling, importing video or audio, saving, rendering, stovpy scripts, and
-  `get_guide`.
-- **Tested** end to end (`tests/e2e/test_ai_connector.py`, 10 tests) through the helper exactly as an AI app talks
-  to it; not yet tried with a second AI app.
+- **Not yet tried:** the Install window in Claude Desktop; the copied lines from a signed, built app (macOS won't run
+  an unsigned one; they're tested from the repo); a second AI app.
+- **Building:** `package.json` packs `tests/` into the app. On the mini that's 61 GB of recordings, and the build fails.
+- **Stage pictures:** their colours are off (a pure red came back as 214, 50, 22). The renderer saves them to the
+  Desktop; the bridge removes the file it made at once. Better: a Swift option to save it elsewhere (`stov_swift`,
+  `exportStagePng`).
+- **Stop** ends the connection; an edit already under way finishes.
+- **Not yet as tools:** keyframes, filters, text styling, importing video or audio, saving, rendering, stovpy scripts,
+  and `get_guide`.
+- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 17 tests, through the helper as an AI app talks to it.

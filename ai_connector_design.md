@@ -306,8 +306,8 @@ Steps 1 and 2 are enough to know whether the loop is as good for users as it is 
 
 ## 10. Open questions for you
 
-1. **SToV-Pro: account only, or a Pro licence too?** Account only gets more sign-ups; a licence makes the
-   connector a reason to buy Pro.
+1. **SToV-Pro: account only, or a Pro licence too?** Answered by the app: it checks for a licence as it starts
+   (`ensureActivated`), so the connector only checks for the account.
 2. **Should the connectors ever cost tokens?** This draft says no: the user's AI pays for the thinking.
 3. **`build_from_script` from the start, or later?** It makes big arrangements quick, but it puts stovpy in
    front of every AI, and stovpy changes would need to stay compatible.
