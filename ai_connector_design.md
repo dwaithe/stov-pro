@@ -75,15 +75,16 @@ and every tool that changes the project returns the changed clip(s) as `get_clip
 | Tool | Takes | Returns |
 |---|---|---|
 | `add_clip` | `asset_id`, `start`, `length`, `layer?`, `x?`, `y?`, `width?`, `height?`, `nickname?` | The new clip |
-| `update_clip` | `clip_id`, any of: `start`, `length`, `layer`, `x`, `y`, `width`, `height`, `rotation`, `alpha`, `colour`, `nickname`, `text` (+ its font, size, colour) | The clip |
+| `update_clip` | `clip_id`, any of: `start`, `length`, `layer`, `x`, `y`, `width`, `height`, `rotation`, `alpha`, `colour`, `nickname` | The clip. Not the position, size, rotation or alpha of a clip with keyframes: `set_keyframes`. |
 | `remove_clip` | `clip_id` | The removed clip's summary |
-| `set_keyframes` | `clip_id`, `property`, list of `{time, value, easing?}` | The property's keyframes |
+| `set_keyframes` (built) | `clip_id`, `keyframes`: list of `{time, x?, y?, width?, height?, rotation?, alpha?, easing?}` | The clip's keyframes, all replaced: a clip has one list of times, with every property at each. What one doesn't give is worked out from those that do. |
+| `set_text` (built) | `clip_id`, `number?`, `add?`, `remove?`, and any of `text` (with `[t=2]` times), `font`, `size`, `weight`, `colors`, `x`, `y`, outline, shadow, background... | The clip's texts, as the Text tab sets them |
 | `connect_to_signal` | `clip_id`, `property`, `signal`, `gain?`, `range?`, `mode?` (follow or trigger) | How the property is driven now |
 | `disconnect_property` | `clip_id`, `property` | The property, back to its fixed value |
 | `set_mask` | `clip_id`, `mask_clip_id` or `null` | Both clips' mask settings |
 | `list_filters` (built) | `filter?` | The filters, and each one's settings: kind, range, default |
 | `set_filter` (built) | `clip_id`, `filter`, `on?`, `position?`, `settings?`, `signals?` (settings that follow a signal) | The clip's filters, in order. A clip has at most one of each; one is turned off, not removed, as in the Filters tab. |
-| `get_guide` (built) | `topic`: reactive | The script language, an example, the palettes and design advice (from `stov_nodejs`'s `script_prompt.txt`), and every node, from `node_schema.json`. |
+| `get_guide` (built) | `topic`: reactive, keyframes or text | For reactive, the script language, an example, the palettes and design advice (from `stov_nodejs`'s `script_prompt.txt`), and every node, from `node_schema.json`. |
 | `make_reactive` (built) | `script`, `name?`, `asset_id?` (one made this way, to replace), `from?` (the one it's a changed copy of) | The asset. A p5.js-style JavaScript script, parsed and compiled to an ordinary graph, never run (below). The user can open it in the Reactive Editor. **Free:** making one through a connector costs no tokens. |
 | `get_reactive` (built) | `asset_id` | Any reactive visual as a script: the user's own, a built-in one, or the AI's. |
 | `set_loops` | list of `{start, end, count, midi_note?, midi_pc?}` | The loops |
