@@ -11,7 +11,7 @@ How to use SToV-Pro with Claude, or another AI app on the same Mac. The design i
   `~/Library/Application Support/SToV-Pro/ai-connector.json` (readable by you only, new each time).
 - **`tools/stov_mcp.js`**: the helper, the MCP server the AI app starts. In the built app: `Resources/stov_mcp.js`.
 - Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `update_clip`,
-  `remove_clip`, `connect_to_signal`, `disconnect_property`, `set_keyframes`, `set_text`, `list_filters`, `set_filter`, `get_guide`, `make_reactive`,
+  `remove_clip`, `connect_to_signal`, `disconnect_property`, `finished`, `set_keyframes`, `set_text`, `list_filters`, `set_filter`, `get_guide`, `make_reactive`,
   `get_reactive`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`,
   `redo`, `get_stage_image` (drawn by SToV-Pro's renderer).
 
@@ -46,6 +46,15 @@ After an update of SToV-Pro with new tools, press **Add to Claude** again.
 
 Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
 
+## While it works
+
+From its first edit the editor is locked: you can watch, scroll and change tabs, but clicks, dragging, keys and Play do
+nothing (`scripts/agent/lock.js`). Looking (reading the project, guides, stage pictures) locks nothing.
+
+- **Pause** (tab bar) gives you the editor; the assistant's edits are refused, and it's told to wait, until **Continue**.
+  Then tell it to go on.
+- It unlocks when the assistant says it has `finished`, 2 minutes after its last call, or when you press **Stop**.
+
 ## Pictures made by Claude
 
 `import_image` takes a picture three ways:
@@ -69,7 +78,7 @@ Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
 - **Not yet as tools:** importing video or audio, saving, rendering, and stovpy scripts. In
   a reactive visual: lists that grow, color and text variables, and bitwise nodes (a visual that has them can be read,
   or says why not, but not made again).
-- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 38 tests, through the helper as an AI app talks to it.
+- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 40 tests, through the helper as an AI app talks to it.
 
 ## Found in SToV-Pro's renderer (`stov_swift`)
 
@@ -87,4 +96,7 @@ The compiler and checker keep Claude's visuals clear of all of these, on older b
 - `drawEllipse` ends the app for a circle whose width and height are both negative (a square root).
 - Pop Back and Pop Front on an empty array end the app. So does a not-a-number or infinite size, angle, border, seed,
   `If` value or array position.
+- See-through shapes cut into what's under them: in a reactive visual, half see-through green over solid blue lets a
+  quarter of what's behind the visual show (measured). `GraphicsCore.swift:227` blends alpha with `.sourceAlpha`; `.one`
+  is right, but would change how every see-through shape looks (to match the website).
 - A While Loop has no limit. The Bitwise nodes are spelled "bitewise", so they aren't found. For Each isn't there.
