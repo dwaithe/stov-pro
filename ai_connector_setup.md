@@ -11,7 +11,8 @@ How to use SToV-Pro with Claude, or another AI app on the same Mac. The design i
   `~/Library/Application Support/SToV-Pro/ai-connector.json` (readable by you only, new each time).
 - **`tools/stov_mcp.js`**: the helper, the MCP server the AI app starts. In the built app: `Resources/stov_mcp.js`.
 - Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `update_clip`,
-  `remove_clip`, `connect_to_signal`, `disconnect_property`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`,
+  `remove_clip`, `connect_to_signal`, `disconnect_property`, `list_filters`, `set_filter`, `get_guide`, `make_reactive`,
+  `get_reactive`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`,
   `redo`, `get_stage_image` (drawn by SToV-Pro's renderer).
 
 ## 1. Turn it on
@@ -35,6 +36,9 @@ After an update of SToV-Pro with new tools, press **Add to Claude** again.
 - *"Put the photo on the stage for the first 10 seconds and show it through the circle."*
 - *"Add loops over each of my four photos that repeat for ever, on MIDI notes 60, 62, 64 and 65."*
 - *"Draw a neon jellyfish, put it in the middle, and make it pulse with the music."*
+- *"Make a visual of rings that burst outwards on each bass hit, and put it behind everything."*
+- *"Read my spiral visual and make a version that's green and spins with the hi-hats."*
+- *"Give the jellyfish a glitch that jumps with the bass."*
 - *"Import ~/Downloads/badge.png and put it in the top right corner."*
 - *"Look at the stage at 4 seconds. Is the text readable?"*
 
@@ -55,10 +59,27 @@ Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
 
 - **Not yet tried:** the Install window in Claude Desktop; the copied lines from a signed, built app (macOS won't run
   an unsigned one; they're tested from the repo); a second AI app.
-- **Stage pictures:** their colours are off (a pure red came back as 214, 50, 22). The renderer saves them to the
-  Desktop; the bridge removes the file it made at once. Better: a Swift option to save it elsewhere (`stov_swift`,
-  `exportStagePng`).
+- **Stage pictures:** the bridge converts their colours to sRGB (within about 20 of 255). The cause is in `stov_swift`:
+  `textureToNSImage` redraws the picture in the display's colours, for Export Stage too. The renderer saves them to the
+  Desktop; the bridge removes the file it made at once. Better: a Swift option to save it elsewhere (`exportStagePng`).
+- **Projection Mapping** is a website filter only: SToV-Pro's renderer doesn't have it, though its Filters tab lists it.
 - **Stop** ends the connection; an edit already under way finishes.
-- **Not yet as tools:** keyframes, filters, text styling, importing video or audio, saving, rendering, stovpy scripts,
-  and `get_guide`.
-- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 17 tests, through the helper as an AI app talks to it.
+- **Not yet as tools:** keyframes, text styling, importing video or audio, saving, rendering, and stovpy scripts. In
+  a reactive visual: lists that grow, color and text variables, and bitwise nodes (a visual that has them can be read,
+  or says why not, but not made again).
+- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 36 tests, through the helper as an AI app talks to it.
+
+## Found in SToV-Pro's renderer (`stov_swift`), not changed
+
+The compiler and checker keep Claude's visuals clear of these; a graph made by hand, or by the built-in AI, can still
+meet them.
+
+- **Long chains end the app.** Each step is run from inside the one before, so the stack runs out: 160 rectangles in a
+  row draw, 180 end it. (The compiler puts long chains in rows of 8.)
+- **Break ends every later loop.** `forLoop` never clears `shouldBreak` (`coreAlgorithm.swift:870`), so after a Break every
+  For Loop in that frame stops after one step. (The compiler writes break as a flag.)
+- `drawEllipse` ends the app for a circle whose width and height are both negative (a square root, `Graphics.swift:888`).
+- Continue in a For Loop never ends (the step is skipped, `coreAlgorithm.swift`); a While Loop has no limit.
+- Pop Back and Pop Front on an empty array end the app. So does a not-a-number or infinite size, angle, border, seed,
+  `If` value or array position.
+- The Bitwise nodes are spelled "bitewise", so they aren't found. For Each isn't there.

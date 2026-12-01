@@ -81,11 +81,24 @@ and every tool that changes the project returns the changed clip(s) as `get_clip
 | `connect_to_signal` | `clip_id`, `property`, `signal`, `gain?`, `range?`, `mode?` (follow or trigger) | How the property is driven now |
 | `disconnect_property` | `clip_id`, `property` | The property, back to its fixed value |
 | `set_mask` | `clip_id`, `mask_clip_id` or `null` | Both clips' mask settings |
-| `add_filter` / `update_filter` / `remove_filter` | `clip_id`, filter type and settings | The clip's filters |
+| `list_filters` (built) | `filter?` | The filters, and each one's settings: kind, range, default |
+| `set_filter` (built) | `clip_id`, `filter`, `on?`, `position?`, `settings?`, `signals?` (settings that follow a signal) | The clip's filters, in order. A clip has at most one of each; one is turned off, not removed, as in the Filters tab. |
+| `get_guide` (built) | `topic`: reactive | The script language, an example, the palettes and design advice (from `stov_nodejs`'s `script_prompt.txt`), and every node, from `node_schema.json`. |
+| `make_reactive` (built) | `script`, `name?`, `asset_id?` (one made this way, to replace), `from?` (the one it's a changed copy of) | The asset. A p5.js-style JavaScript script, parsed and compiled to an ordinary graph, never run (below). The user can open it in the Reactive Editor. **Free:** making one through a connector costs no tokens. |
+| `get_reactive` (built) | `asset_id` | Any reactive visual as a script: the user's own, a built-in one, or the AI's. |
 | `set_loops` | list of `{start, end, count, midi_note?, midi_pc?}` | The loops |
 | `import_image` (built) | one of `svg` (a drawing as SVG text, with `width?`: drawn to a PNG in the editor, nothing in it run or fetched), `path` (a PNG on the user's Mac) or `data` (a PNG as base64); `name?` | The new library asset, for `add_clip`. SToV-Pro only. PNGs only, 20 MB and 8192 px a side at most; the app keeps its own copy; the same picture again is the same asset. Other media (video, audio): not yet; the person imports, as now. |
 | `set_project` | any of: `length`, `page_size`, `background`, `audio_asset_id` | The project summary |
 | `build_from_script` | a **stovpy** Timeline script | The whole project, replaced (one undo step). For large arrangements, where one script beats fifty tool calls; it's what the built-in AI's server already runs. |
+
+**Reactive scripts** (`scripts/agent/` in the web repo). The built-in AI (`stov_nodejs`) has the model write a short
+Python script, which it compiles to a graph; the connector does the same in JavaScript, so it needs no Python, server or
+WebAssembly. `script_parse.js` reads the script; `script_compile.js` compiles it (from `script_compiler.py`);
+`graph_build.js` lays it out; `graph_check.js` checks the finished graph and puts in the guards that keep SToV-Pro's
+renderer running; `script_read.js` (with `formula.js`) turns any graph back into a script (from `graph_to_script.py`).
+The two compilers are separate, so a new node or palette must be added to both. Compared with `stov_nodejs`'s
+`compare_graphs.js`, frame by frame: the same script in both languages draws the same, and 13 of the 14 built-in visuals
+read and compiled again draw exactly the same (Doom Fire draws different random numbers).
 
 ### Playing and saving
 
@@ -218,8 +231,8 @@ the server, and doesn't need to be:
 
 - **`get_stage_image`:** drawn by **the SToV renderer**, so the AI sees what a render will look like, not the
   editor's preview (Pixi, which can differ). The tab asks the render app on the user's computer for one frame as
-  a PNG. That needs two small additions to the render app (`stov_nodejs`, whose source isn't on either computer
-  yet): a one-frame request (the renderer can already make a still: SToV-Pro's Export Stage, `exportStagePng`),
+  a PNG. That needs two small additions to the render app (`stov_nodejs`, on the MacBook in
+  `webpages/soundtovision/standalone_render`): a one-frame request (the renderer can already make a still: SToV-Pro's Export Stage, `exportStagePng`),
   and a reply the browser may read (today the editor sends to it with `no-cors` and reads nothing back). Until
   then the editing layer returns the editor's preview, labelled `renderer: "browser preview"`; if the render app
   isn't running, the tool says to start it. No server-side drawing either way.
@@ -247,7 +260,7 @@ No S3, no server-side rendering.
 `build_from_script` runs a stovpy script, as the built-in AI's server (`stov_nodejs`, intents `TIMELINE` /
 `TIMELINE_MODIFY`) does after the model writes one. The connector can reuse that sandbox **without** the model
 call: the user's AI writes the script, the sandbox returns the project, and the tab opens it (one undo step).
-stovpy is in the `soundtovision-api` repo, which isn't on either computer, so its API isn't reviewed here.
+stovpy is in the `soundtovision-api` repo (on the MacBook, `webpages/soundtovision/python/api`); its API isn't reviewed here.
 
 ---
 
@@ -301,6 +314,12 @@ stovpy is in the `soundtovision-api` repo, which isn't on either computer, so it
    your AI assistant*.
 
 Steps 1 and 2 are enough to know whether the loop is as good for users as it is here.
+
+---
+
+**Not planned:** building a clip's shapes inside SToV (`apply_design`). Claude's own drawing (`import_image`, SVG) looks
+better; SToV's shapes are only better when the user will edit them in the Build tab, or when the shape itself changes
+over time.
 
 ---
 
