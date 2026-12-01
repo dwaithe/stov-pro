@@ -53,7 +53,7 @@ nothing (`scripts/agent/lock.js`). Looking (reading the project, guides, stage p
 
 - **Pause** (tab bar) gives you the editor; the assistant's edits are refused, and it's told to wait, until **Continue**.
   Then tell it to go on.
-- It unlocks when the assistant says it has `finished`, 2 minutes after its last call, or when you press **Stop**.
+- It unlocks when the assistant says it has `finished`, 45 seconds after its last call (from 10 seconds, a click takes it back), or when you press **Stop**.
 
 ## Pictures made by Claude
 
@@ -78,7 +78,7 @@ nothing (`scripts/agent/lock.js`). Looking (reading the project, guides, stage p
 - **Not yet as tools:** importing video or audio, saving, rendering, and stovpy scripts. In
   a reactive visual: lists that grow, color and text variables, and bitwise nodes (a visual that has them can be read,
   or says why not, but not made again).
-- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 40 tests, through the helper as an AI app talks to it.
+- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 41 tests, through the helper as an AI app talks to it.
 
 ## Found in SToV-Pro's renderer (`stov_swift`)
 
