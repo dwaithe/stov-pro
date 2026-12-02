@@ -11,7 +11,7 @@ How to use SToV-Pro with Claude, or another AI app on the same Mac. The design i
   `~/Library/Application Support/SToV-Pro/ai-connector.json` (readable by you only, new each time).
 - **`tools/stov_mcp.js`**: the helper, the MCP server the AI app starts. In the built app: `Resources/stov_mcp.js`.
 - Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `update_clip`,
-  `remove_clip`, `connect_to_signal`, `disconnect_property`, `finished`, `set_keyframes`, `set_text`, `list_filters`, `set_filter`, `get_guide`, `make_reactive`,
+  `remove_clip`, `connect_to_signal`, `disconnect_property`, `new_page`, `load_demo_track`, `list_tags`, `finished`, `set_keyframes`, `set_text`, `list_filters`, `set_filter`, `get_guide`, `make_reactive`,
   `get_reactive`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`,
   `redo`, `get_stage_image` (drawn by SToV-Pro's renderer).
 
@@ -78,7 +78,7 @@ nothing (`scripts/agent/lock.js`). Looking (reading the project, guides, stage p
 - **Not yet as tools:** importing video or audio, saving, rendering, and stovpy scripts. In
   a reactive visual: lists that grow, color and text variables, and bitwise nodes (a visual that has them can be read,
   or says why not, but not made again).
-- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 41 tests, through the helper as an AI app talks to it.
+- **Tested** end to end: `tests/e2e/test_ai_connector.py`, 42 tests, through the helper as an AI app talks to it.
 
 ## Found in SToV-Pro's renderer (`stov_swift`)
 
