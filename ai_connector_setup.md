@@ -11,7 +11,7 @@ How to use SToV-Pro with Claude, or another AI app on the same Mac. The design i
   `~/Library/Application Support/SToV-Pro/ai-connector.json` (readable by you only, new each time).
 - **`tools/stov_mcp.js`**: the helper, the MCP server the AI app starts. In the built app: `Resources/stov_mcp.js`.
 - Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `update_clip`,
-  `remove_clip`, `connect_to_signal`, `disconnect_property`, `new_page`, `load_demo_track`, `list_tags`, `finished`, `set_keyframes`, `set_text`, `list_filters`, `set_filter`, `get_guide`, `make_reactive`,
+  `remove_clip`, `connect_to_signal`, `disconnect_property`, `new_page`, `load_demo_track`, `finished`, `set_keyframes`, `set_text`, `list_filters`, `set_filter`, `get_guide`, `make_reactive`,
   `get_reactive`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`,
   `redo`, `get_stage_image` (drawn by SToV-Pro's renderer).
 
