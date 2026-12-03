@@ -10,7 +10,7 @@ How to use SToV-Pro with Claude, or another AI app on the same Mac. The design i
   with the editing layer (`window.stovAgent`). Its port and secret are in
   `~/Library/Application Support/SToV-Pro/ai-connector.json` (readable by you only, new each time).
 - **`tools/stov_mcp.js`**: the helper, the MCP server the AI app starts. In the built app: `Resources/stov_mcp.js`.
-- Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `update_clip`,
+- Tools: `get_project`, `get_clip`, `list_assets`, `list_signals`, `import_image`, `add_clip`, `draw_graphic`, `update_clip`,
   `remove_clip`, `connect_to_signal`, `disconnect_property`, `new_page`, `load_demo_track`, `finished`, `set_keyframes`, `set_text`, `list_filters`, `set_filter`, `get_guide`, `make_reactive`,
   `get_reactive`, `set_mask`, `set_loops`, `seek`, `play`, `pause`, `undo`,
   `redo`, `get_stage_image` (drawn by SToV-Pro's renderer).
@@ -35,6 +35,8 @@ After an update of SToV-Pro with new tools, press **Add to Claude** again.
 - *"Add a circle in the middle, from 0 to 8 seconds, and make its size pulse with the music."*
 - *"Put the photo on the stage for the first 10 seconds and show it through the circle."*
 - *"Add loops over each of my four photos that repeat for ever, on MIDI notes 60, 62, 64 and 65."*
+- *"Draw a sunset of simple shapes and make the sun pulse with the bass."* (a graphic, which you can edit in the Build tab)
+- *"Make a pixel-art cat that bobs to the beat."*
 - *"Draw a neon jellyfish, put it in the middle, and make it pulse with the music."*
 - *"Make a visual of rings that burst outwards on each bass hit, and put it behind everything."*
 - *"Read my spiral visual and make a version that's green and spins with the hi-hats."*
@@ -44,7 +46,9 @@ After an update of SToV-Pro with new tools, press **Add to Claude** again.
 - *"Add a title that fades in, in Futura, and put these lyrics along the bottom at these times: ..."*
 - *"Look at the stage at 4 seconds. Is the text readable?"*
 
-Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo.
+Each change is one undo step in SToV-Pro (Cmd+Z), or ask Claude to undo. The **AI** tab, in the project editor and
+the Reactive Editor, has more requests to copy, for the timeline, graphics and reactive visuals, and opens these
+settings.
 
 ## While it works
 

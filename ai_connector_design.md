@@ -11,8 +11,11 @@ request and one answer.
   sign-up channel as well as a feature.
 - **Built to the open MCP standard, not for one AI.** Nothing in the servers is specific to Claude. Packaging
   and directory listings are per app; the servers are the same.
-- **The user's AI does the thinking, on their own plan.** The connectors spend no SToV tokens. Tokens stay for
-  the built-in AI.
+- **The user's AI does the thinking, on their own plan.** The connectors spend no SToV tokens. The built-in AI
+  that tokens paid for is gone from the app (December 2026): both AI tabs (the project editor's and the Reactive
+  Editor's, `aiTab.js`) now say what an assistant can make in each part of SToV, with requests to copy, and in
+  SToV-Pro show whether assistants are on and open their settings. The website's token balance, packs, free
+  credits, docs and terms are still there, to decide separately, as is `stov_nodejs`'s server.
 - **All the work happens on the user's computer.** In SToV-Pro, or in their open editor tab (with the render app
   for videos). Their media never leaves their machine; the website only passes messages along (section 5).
 
@@ -79,13 +82,14 @@ and every tool that changes the project returns the changed clip(s) as `get_clip
 | `remove_clip` | `clip_id` | The removed clip's summary |
 | `set_keyframes` (built) | `clip_id`, `keyframes`: list of `{time, x?, y?, width?, height?, rotation?, alpha?, easing?}` | The clip's keyframes, all replaced: a clip has one list of times, with every property at each. What one doesn't give is worked out from those that do. |
 | `set_text` (built) | `clip_id`, `number?`, `add?`, `remove?`, and any of `text` (with `[t=2]` times), `font`, `size`, `weight`, `colors`, `x`, `y`, outline, shadow, background... | The clip's texts, as the Text tab sets them |
+| `draw_graphic` (built) | `shapes` (rectangle, circle, triangle, iso_triangle, arc, poly, curve, pixels: full pixels on the graphic's canvas, with colour, alpha, rotation, border, hole, gradient), `clip_id?` (a graphic to draw again), `canvas?`, and for a new one `add_clip`'s place and time | A graphic: the Empty Graphic's shape clip, drawn by SToV itself, so a picture needs no reactive visual. A new one's canvas is its size (drawn one to one). Checked before anything is made (`scripts/agent/graphic.js`, the rules of stovpy's `Design`). `get_clip` gives a graphic's shapes back the same way. The user edits them in the Build tab. |
 | `connect_to_signal` | `clip_id`, `property`, `signal`, `gain?`, `range?`, `mode?` (follow or trigger) | How the property is driven now |
 | `disconnect_property` | `clip_id`, `property` | The property, back to its fixed value |
 | `set_mask` | `clip_id`, `mask_clip_id` or `null` | Both clips' mask settings |
 | `list_filters` (built) | `filter?` | The filters, and each one's settings: kind, range, default |
 | `set_filter` (built) | `clip_id`, `filter`, `on?`, `position?`, `settings?`, `signals?` (settings that follow a signal) | The clip's filters, in order. A clip has at most one of each; one is turned off, not removed, as in the Filters tab. |
-| `get_guide` (built) | `topic`: reactive, keyframes or text | For reactive, the script language, an example, the palettes and design advice (from `stov_nodejs`'s `script_prompt.txt`), and every node, from `node_schema.json`. |
-| `make_reactive` (built) | `script`, `name?`, `asset_id?` (one made this way, to replace), `from?` (the one it's a changed copy of) | The asset. A p5.js-style JavaScript script, parsed and compiled to an ordinary graph, never run (below). The user can open it in the Reactive Editor. **Free:** making one through a connector costs no tokens. |
+| `get_guide` (built) | `topic`: graphics, reactive, keyframes or text | For reactive, the script language, an example, the palettes and design advice (from `stov_nodejs`'s `script_prompt.txt`), and every node, from `node_schema.json`. |
+| `make_reactive` (built) | `script`, `name?`, `asset_id?` (one made this way, to replace), `from?` (the one it's a changed copy of) | The asset. A p5.js-style JavaScript script, parsed and compiled to an ordinary graph, never run (below). The user can open it in the Reactive Editor. |
 | `get_reactive` (built) | `asset_id` | Any reactive visual as a script: the user's own, a built-in one, or the AI's. |
 | `set_loops` | list of `{start, end, count, midi_note?, midi_pc?}` | The loops |
 | `import_image` (built) | one of `svg` (a drawing as SVG text, with `width?`: drawn to a PNG in the editor, nothing in it run or fetched), `path` (a PNG on the user's Mac) or `data` (a PNG as base64); `name?` | The new library asset, for `add_clip`. SToV-Pro only. PNGs only, 20 MB and 8192 px a side at most; the app keeps its own copy; the same picture again is the same asset. Other media (video, audio): not yet; the person imports, as now. |
@@ -318,9 +322,9 @@ Steps 1 and 2 are enough to know whether the loop is as good for users as it is 
 
 ---
 
-**Not planned:** building a clip's shapes inside SToV (`apply_design`). Claude's own drawing (`import_image`, SVG) looks
-better; SToV's shapes are only better when the user will edit them in the Build tab, or when the shape itself changes
-over time.
+**Built after all:** drawing inside SToV (`draw_graphic`), at the user's request: so the assistant needn't make
+everything reactive, and the user can edit the result in the Build tab. Claude's own drawing (`import_image`, SVG)
+stays for detailed pictures.
 
 ---
 
@@ -328,7 +332,7 @@ over time.
 
 1. **SToV-Pro: account only, or a Pro licence too?** Answered by the app: it checks for a licence as it starts
    (`ensureActivated`), so the connector only checks for the account.
-2. **Should the connectors ever cost tokens?** This draft says no: the user's AI pays for the thinking.
+2. **Should the connectors ever cost tokens?** Answered: no, and the token-paid built-in AI is removed from the app.
 3. **`build_from_script` from the start, or later?** It makes big arrangements quick, but it puts stovpy in
    front of every AI, and stovpy changes would need to stay compatible.
 4. **Rendering video through the website connector** uses the render app on the user's computer, as the Render
