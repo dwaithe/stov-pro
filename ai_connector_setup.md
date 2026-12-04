@@ -1,6 +1,7 @@
 # The SToV-Pro AI connector
 
-How to use SToV-Pro with Claude, or another AI app on the same Mac. The design is in `ai_connector_design.md`.
+How to use SToV-Pro with an AI app on the same Mac: Claude, ChatGPT and Codex, Gemini CLI, GitHub Copilot in VS Code,
+Cursor, LM Studio (local models) or any other app that starts a local MCP server. The design is in `ai_connector_design.md`.
 
 ## What's in it
 
@@ -22,12 +23,27 @@ off there or press **Stop** in the tab bar, which shows who is working. You must
 
 ## 2. Add it to your AI app
 
+The window's **Other AI apps** has each setup to copy (`setup_texts()` in `ai_connector.js`). All of them run the helper
+with SToV-Pro's own program, so Node needn't be installed. The website's AI page (`documentation/AI.php`) has the
+same steps for users.
+
 - **Claude Desktop:** press **Add to Claude** and choose Install in the window Claude opens. If you added Sound to
   Vision by hand before (`claude_desktop_config.json`), take those lines out first, or Claude has its tools twice.
-- **Claude Code and others:** open **Other AI apps** and copy the command or the lines. They run the helper with
-  SToV-Pro's own program, so Node needn't be installed.
+- **ChatGPT and Codex:** `codex mcp add sound-to-vision --env … -- <program> <helper>`, run in Terminal, or the same in
+  the ChatGPT app's Settings, MCP servers (STDIO). Both read `~/.codex/config.toml`. An open OpenAI bug
+  (openai/codex#38162) says local tools may not reach ordinary ChatGPT chats yet: Codex works.
+- **Claude Code:** `claude mcp add --scope user …`, run in Terminal.
+- **Gemini CLI:** `gemini mcp add --scope user -e … sound-to-vision <program> <helper>`, run in Terminal.
+- **VS Code (GitHub Copilot, Agent mode):** a `servers` entry with `"type": "stdio"`, pasted into MCP: Open User
+  Configuration.
+- **Cursor, LM Studio and others:** the `mcpServers` lines (Cursor: `~/.cursor/mcp.json`; LM Studio: Program, Install,
+  Edit mcp.json, and a model that supports tools).
 
-After an update of SToV-Pro with new tools, press **Add to Claude** again.
+Any model works, but planning, drawing and reactive code need a frontier model for good results; small local models
+(qwen3:8b, Apple's on-device model, December 2026) manage single changes only.
+
+After an update of SToV-Pro with new tools, press **Add to Claude** again (the other apps start the helper from
+SToV-Pro itself, so they get new tools on their own).
 
 ## 3. Things to ask
 
@@ -73,7 +89,8 @@ nothing (`scripts/agent/lock.js`). Looking (reading the project, guides, stage p
 ## Known limits
 
 - **Not yet tried:** the Install window in Claude Desktop; the copied lines from a signed, built app (macOS won't run
-  an unsigned one; they're tested from the repo); a second AI app.
+  an unsigned one; they're tested from the repo); any AI app but Claude Code (ChatGPT, Codex, Gemini CLI, VS Code,
+  Cursor and LM Studio follow their documented formats, which the tests check, but haven't been run against SToV-Pro).
 - **Stage pictures:** the bridge converts their colours to sRGB (within about 20 of 255). The cause is in `stov_swift`:
   `textureToNSImage` redraws the picture in the display's colours, for Export Stage too. The renderer saves them to the
   Desktop; the bridge removes the file it made at once. Better: a Swift option to save it elsewhere (`exportStagePng`).
