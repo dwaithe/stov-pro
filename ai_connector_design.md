@@ -88,7 +88,7 @@ and every tool that changes the project returns the changed clip(s) as `get_clip
 | `set_mask` | `clip_id`, `mask_clip_id` or `null` | Both clips' mask settings |
 | `list_filters` (built) | `filter?` | The filters, and each one's settings: kind, range, default |
 | `set_filter` (built) | `clip_id`, `filter`, `on?`, `position?`, `settings?`, `signals?` (settings that follow a signal) | The clip's filters, in order. A clip has at most one of each; one is turned off, not removed, as in the Filters tab. |
-| `get_guide` (built) | `topic`: graphics, reactive, keyframes or text | For reactive, the script language, an example, the palettes and design advice (from `stov_nodejs`'s `script_prompt.txt`), and every node, from `node_schema.json`. |
+| `get_guide` (built) | `topic`: graphics, reactive, nodes (every reactive node, apart from the rest as it is long), keyframes or text | For reactive, the script language, an example, the palettes and design advice (from `stov_nodejs`'s `script_prompt.txt`), and every node, from `node_schema.json`. |
 | `make_reactive` (built) | `script`, `name?`, `asset_id?` (one made this way, to replace), `from?` (the one it's a changed copy of) | The asset. A p5.js-style JavaScript script, parsed and compiled to an ordinary graph, never run (below). The user can open it in the Reactive Editor. |
 | `get_reactive` (built) | `asset_id` | Any reactive visual as a script: the user's own, a built-in one, or the AI's. |
 | `set_loops` | list of `{start, end, count, midi_note?, midi_pc?}` | The loops |
