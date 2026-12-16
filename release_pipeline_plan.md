@@ -34,7 +34,7 @@ stov-releases/
     out/                   everything made: bass-rings.json, bass-rings-qr.svg/png, qr-card.png, render .mp4, logs
 ```
 
-Not created yet: I'll ask before making `stov-releases/` (and each release's `out/`).
+`stov-releases/` made 2026-12-16 (you agreed); `release.py` makes each release's `out/`.
 
 ## 2. The manifest: `release.json`
 
@@ -55,7 +55,7 @@ rerun (`--redo <step>`) without redoing the others, and a step that's done is sk
              "end_card": {"seconds": 5}, "banner": {"from": 4, "seconds": 6},
              "corner_globe": {"opacity": 0.4}, "file": null},
   "youtube": {"title": "…", "description": "…", "tags": ["…"],
-              "privacy": "private", "category": "10", "approved_sha256": null,
+              "privacy": "private", "category": "1", "approved_sha256": null,
               "video_id": null, "url": null},
   "steps": {"wrap":    {"status": "done", "at": "2026-12-16T14:02", "out": ["out/bass-rings.json", "…"]},
             "publish": {"status": "done", "at": "…", "replaced": false},
@@ -227,7 +227,7 @@ session never approves without your go in the chat.
   `~/.config/stov-release/youtube_token.json` (mode 600), never printed, never in chat or git.
 - **Upload**: `videos.insert?uploadType=resumable&part=snippet,status`: the session URL is kept in
   the manifest, so a dropped upload resumes (`PUT` with `Content-Range: bytes */<size>` to ask where it
-  got to). `snippet`: title, description, tags, `categoryId` (10 Music, or 28 Science & Technology),
+  got to). `snippet`: title, description, tags, `categoryId` 1 (Film & Animation, your choice),
   `status.privacyStatus: private`, `selfDeclaredMadeForKids: false`, `containsSyntheticMedia: false`.
   The video id and `https://youtu.be/<id>` go into the manifest.
 - **Quota**: 10,000 units a day per project by default; an upload (`videos.insert`) costs about 1,600:
@@ -298,7 +298,7 @@ The aim (yours): every Short and video recognisably Sound to Vision, scanned or 
 
 ## Questions
 
-1. **Release folder**: `~/Documents/stov-releases/` (MacBook: `/Volumes/dominicwaithe/Documents/stov-releases/`), OK to create it?
+1. ~~Release folder~~: made, `~/Documents/stov-releases/`.
 2. **A visual's video**: what music (your own songs in the folder, or demo tracks, or both), and how
    long? On a Short, does the visual fill the width (centred) or cover the page (cropped)?
 3. **The end card and banner**: 5 s for the card, over black after the design ends (not over its last
@@ -306,8 +306,11 @@ The aim (yours): every Short and video recognisably Sound to Vision, scanned or 
    section 6 (a sound logo, numbering, room for end screens)? The corner globe is in.
 4. ~~Python package~~: done, `segno` is in `soundtovision-pro/.venv` on the Mini.
 5. **Render settings by default**: 1080p 30 fps h264 for both? Or 4K for widescreen?
-6. **YouTube**: which channel; do you already have a Google Cloud project for it? Category Music (10)
-   or Science & Technology (28)? Shall I prepare the API audit form's answers for you?
+6. **YouTube**: the channel is **odlogo**, category **Film & Animation** (1). You have a Google Cloud
+   account: for step 5 you'll make a project there (e.g. "SToV releases"), enable YouTube Data API v3,
+   set up its OAuth consent screen (External, In production, only the `youtube.upload` scope) and a
+   Desktop OAuth client, and save the client's JSON on the Mini; I'll write the exact clicks when we get
+   there. Shall I prepare the API audit form's answers too (so uploads can be made public)?
 7. **Upload and publish**: always private and you publish in Studio, then `link` runs once you say it's
    public. OK?
 8. **Code locations**: `live/release.py`, `live/qr.py` (and next `live/youtube.py`) in the web repo,
