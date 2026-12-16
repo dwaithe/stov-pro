@@ -1,0 +1,315 @@
+# Release pipeline on the Mac mini: plan
+
+From a design made on the MacBook to a published link and a YouTube video pointing at it.
+Status: **step 1 built and committed** (2026-12-16, web repo 0b87f199: `live/qr.py`, `live/release.py`
+with the manifest, `wrap` and `status`, `live/end_card.py`, `tests/test_release.py`). `segno` is installed in
+the Mini's `soundtovision-pro/.venv`, which runs the pipeline and its tests. Questions for you are at the end.
+
+```
+MacBook                         Mac mini (a Claude session, step by step)
+-------                         -----------------------------------------------------------------
+export design  ──►  release   1 wrap      visual: wrap_visual.py   project: writes <code>.json
++ song (visual)     folder    2 publish   live/publish.py  (S3 + CloudFront, profile stov-publish)
++ release.txt                 3 render    SToV-Pro, test mode, end card added as a clip
+                              4 draft     YouTube title, description (with the link), tags
+                              5 REVIEW    stops: you edit youtube.md, then say go
+                              6 upload    YouTube Data API v3, resumable, private
+                              7 link      publish.py video v|p <code> --url ... --title ...
+```
+
+## 1. The release folder
+
+Proposed: **`~/Documents/stov-releases/`** on the Mini, which the MacBook already sees as
+`/Volumes/dominicwaithe/Documents/stov-releases/`. Outside every git repo (videos are large), one
+folder per release, named as you like:
+
+```
+stov-releases/
+  bass-rings/
+    Bass Rings.json        the Reactive Editor's Export   (a visual)   — or —   promo.stov (a project)
+    song.wav               a visual's music (or none: a demo track, release.txt says which)
+    release.txt            optional: a few lines from you (name, about, Short or widescreen, notes for the description)
+    release.json           the manifest (the pipeline writes it; you can read it)
+    youtube.md             the drafts you review and edit
+    out/                   everything made: bass-rings.json, bass-rings-qr.svg/png, qr-card.png, render .mp4, logs
+```
+
+Not created yet: I'll ask before making `stov-releases/` (and each release's `out/`).
+
+## 2. The manifest: `release.json`
+
+One per release; every step reads it, does its part and writes back its result, so any step can be
+rerun (`--redo <step>`) without redoing the others, and a step that's done is skipped.
+
+```json
+{
+  "kind": "visual",                       // or "project"
+  "design": "Bass Rings.json",            // the file you exported
+  "name": "Bass Rings", "about": "…",     // the link page's name and line
+  "code": "bass-rings",                   // set by wrap; the link is https://soundtovision.com/v/bass-rings
+  "link": "https://soundtovision.com/v/bass-rings",
+  "music": {"file": "song.wav"},          // a visual's: a file here, or {"demo_track": 1}
+  "render": {"shape": "widescreen",       // or "short"
+             "size": [1920, 1080], "fps": 30, "codec": "h264",
+             "start": 0, "end": null,     // seconds; null: the whole project / song
+             "end_card": {"seconds": 5}, "banner": {"from": 4, "seconds": 6},
+             "corner_globe": {"opacity": 0.4}, "file": null},
+  "youtube": {"title": "…", "description": "…", "tags": ["…"],
+              "privacy": "private", "category": "10", "approved_sha256": null,
+              "video_id": null, "url": null},
+  "steps": {"wrap":    {"status": "done", "at": "2026-12-16T14:02", "out": ["out/bass-rings.json", "…"]},
+            "publish": {"status": "done", "at": "…", "replaced": false},
+            "render":  {"status": "failed", "at": "…", "error": "…", "log": "out/render.log"},
+            "draft": {"status": "pending"}, "review": {"status": "pending"},
+            "upload": {"status": "pending"}, "link": {"status": "pending"}}
+}
+```
+
+One command, in the web repo:
+
+```
+python3 live/release.py ~/Documents/stov-releases/bass-rings            # the next steps, up to review
+python3 live/release.py <folder> status                                 # where it stands
+python3 live/release.py <folder> approve                                # after you've said go
+python3 live/release.py <folder> upload | link                          # the rest
+python3 live/release.py <folder> --redo render                          # one step again
+```
+
+## 3. The steps
+
+### 3.1 Wrap
+- **Visual**: `live/visuals/wrap_visual.py` (its `wrap`, `check`, `code_for` and `qr_files`, imported, not
+  run as a command): writes `out/<code>.json` and `out/<code>-qr.svg/png`. Name and about from
+  `release.txt`, else the export's own (as the script already does).
+- **Project**: nothing makes a project's `<code>.json` yet (`live/projects/README.md`). `release.py`
+  writes it: `{"format": "stov-live-project", "version": 1, "name": …, "about": …}`, checked with
+  `publish.py`'s `check_project`; the code from the name with `wrap_visual.code_for`; the `.stov`
+  copied as `out/<code>.stov`. The QR code: the same `qr_files(link, out/<code>-qr)` (it isn't
+  visual-specific; I'd move it to a small shared `live/qr.py` that `wrap_visual.py` imports, so a
+  project doesn't import the visual script).
+- The Mini's Pythons have no `segno` (checked): the QR code needs `pip install segno` (Playwright
+  for the PNG is in `soundtovision-pro/.venv`). See question 4. Without it `wrap` fails and says so.
+- Built: the end card's code (`qr-card.svg/png`: white on black, nothing under it), decoded by macOS
+  Vision at 1024, 256 and 123 px wide.
+- `release.txt` keys: `name`, `about`, `shape` (widescreen | short), `music` (a file, or `demo 2`),
+  `notes`; lines that don't start with a key carry on the one before. A design exported again over the
+  wrapped one stops the run (`--redo wrap`); a redo marks the later done steps *stale*.
+
+### 3.2 Publish
+`python3 live/publish.py visual out/<code>.json` or `project out/<code>.stov` (already built and tested;
+profile `stov-publish` exists on the Mini, `aws` is `/opt/homebrew/bin/aws`, so the session runs it in a
+login shell). A code already published stops the step: it never adds `--replace` itself; it asks you.
+Published before rendering, so the QR code in the video works from the first view.
+
+### 3.3 Render (the renderer)
+
+**What renders.** The Swift engine (`stov_swift/Sources/stov_render`, `RenderInit.swift`,
+`RenderLoop.swift`, `ProResEncoder.swift`) renders from a payload (`render_settings`,
+`document_settings`, `start_arr`/`end_arr`/`num_arr`, `gen_sig_reg`/`sig_sig_reg` signal registers, the
+project `data`) that **the Project Editor's JavaScript builds** (web repo
+`scripts/modal/Modal_render.js`, sent as `initRender` to Swift through `pro_render`'s
+`swift_gateway`). So:
+
+- `stov_swift`'s `stov_app` (`Sources/stov_app/main.swift`) and `node_stov_swift/node_test.js`
+  (`addon.runRender`) only replay a saved `render.json` payload (hard-coded paths); they can't take a
+  `.stov` or a visual on their own. Building that payload outside the editor would mean porting the
+  editor's signal and segment code: not worth it.
+- **The way that works: SToV-Pro itself, unattended**, as its end-to-end tests already render for real
+  (`soundtovision-pro/tests/e2e/test_editor.py`: `test_render_shows_the_project`,
+  `test_saved_project_reopens_and_renders`). Electron from source in test mode (`STOV_TEST_MODE=1`,
+  throwaway home and settings, activation skipped: `main.js:18-27`), driven by Playwright over the
+  debugging port (`tests/e2e/conftest.py`, the `desktop` fixture and `DesktopApp`), with the helpers
+  in `tests/e2e/editor.py`: `add_files`, `open_render`, `set_render_range`, `start_render`,
+  `wait_for_render`. The renders are the real engine (`node_stov_swift` build, as `npm start`).
+- StovFilm (`/Applications/StovFilm.app`) is the screen recorder for the tutorials: it films the
+  screen, so it isn't used here (and recording needs the screen unlocked; rendering doesn't record).
+
+**The script**: `soundtovision-pro/tools/release_render.py <release folder>`: reads the manifest,
+starts the app as the `desktop` fixture does (its start-up code moved from `conftest.py` into a
+module both use: `tests/e2e/app_session.py`), then in the Project Editor:
+
+1. **Project**: unzip the `.stov` (vetted as the app's `import_vetting.js` does) into `out/project/`
+   and open it as Open Project does (`#import_file_from_folder_btn`; in test mode `open-stov-project`
+   takes `STOV_TEST_FOLDER_PATH` instead of a dialog: `main.js:1256`).
+   **Visual**: `stovAgent.new_page({size: '16:9' | '9:16'})`, the music with `add_files(song)` (or
+   `stovAgent.load_demo_track`), the export with `add_files` (SToV-Pro's Import takes a Reactive
+   Editor `.json` into the Imported assets), then `stovAgent.add_clip` filling the stage for the song's
+   length.
+2. **The end card and the banner** (`live/end_card.py`, built; your choices, 2026-12-16): the same on
+   every video, so viewers come to know the channel even if they never scan (section 6).
+   - *End card*, the last `render.end_card.seconds` (5): black, **Please LIKE & SUBSCRIBE** across the
+     top (SUBSCRIBE white on red), the link's QR code white on black (`out/qr-card`), the Sound to Vision
+     logo, the design's name, "Scan to add it to SToV Pro Live" (a project: "Scan to open the
+     project") and `soundtovision.com/v/<code>`. Widescreen: the code left, logo and text right; Short:
+     stacked, all of it between 190 and 1425 px down and inside 940 px across, clear of YouTube's
+     buttons. The QR code decodes (macOS Vision) from the full frame and from a quarter-size one.
+   - *Banner*, from `render.banner.from` (4 s) for `seconds` (6): a dark glass strip with the logo and
+     LIKE & SUBSCRIBE over the design (a transparent full frame, `out/banner.png`): lower left on
+     widescreen, near the top on a Short (230 px down, below the globe).
+   - *Corner globe* (your choice, 2026-12-16), the whole video up to the end card: the logo's globe,
+     white at 40% opacity (`render.corner_globe`, `out/globe.png`): top right on widescreen (YouTube's
+     own watermark goes bottom right), top left on a Short (YouTube's icons are top right).
+   Both are added at render time only (the published design stays clean, and the project's own folder
+   in `out/` is never saved back): `stovAgent.import_image` and `stovAgent.add_clip` on layers above
+   every clip, then checked with `stovAgent.get_stage_image` at those times (saved as
+   `out/check-*.jpg`), the QR code decoded with macOS Vision (a few lines of Swift,
+   `VNDetectBarcodesRequest`: nothing to install; the MacBook's OpenCV 4.2 couldn't read even a plain
+   QR code) giving the link.
+3. **Render**: `open_render(resolution, fps, "mp4", "h264")`, the range, `start_render`,
+   `wait_for_render` (it returns the file). Then checked with ffprobe: length, size, an audio track,
+   not black (`stov_e2e.probe`, `video_frame`).
+
+**Unattended on the Mini**: yes as the e2e tests run now: over `ssh remotelabmacmini`, under
+`caffeinate -dimsu` (the Mini sleeps after a minute: a film died with "window on no display"), with
+you logged in at the Mini's console (Electron opens real windows; it doesn't need the screen unlocked
+as filming does, but I'll confirm that on the first test render). Port 6543 must be free: SToV-Pro
+can't be open on the Mini at the same time. Disk: a 1080p h264 render is small; watch `df` for 4K
+ProRes.
+
+**Shorts vs widescreen**
+| | Widescreen | Short |
+|---|---|---|
+| Page | 1920x1080 (16:9) | 1080x1920 (9:16) |
+| Length | any | up to 3 minutes |
+| End card | LIKE & SUBSCRIBE above; the code left, logo and text right | LIKE & SUBSCRIBE, the code, logo and text stacked, clear of YouTube's buttons (bottom quarter, right edge) |
+| Banner | lower left | near the top |
+| Corner globe | top right | top left |
+| Description link | clickable | not clickable in Shorts: the QR code carries it, and a pinned comment can |
+
+A visual on a 9:16 page: its graph has its own `screen_width/height`; the clip fills the width and is
+centred (or covers the page: question 2). The Render dialog only offers 16:9 sizes (`render.ejs:291`:
+1080p, 1440p, 4K); whether those follow a 9:16 page (as a scale) or a vertical size has to be added is
+the first thing the build checks.
+
+### 3.4 Draft
+`release.py draft` writes `youtube.md` (and the manifest's `youtube`):
+
+```
+# Title (up to 100 characters)
+Bass Rings — a music-reactive visual for SToV Pro Live
+
+# Description
+<two lines about it>
+
+Add it to SToV Pro Live: https://soundtovision.com/v/bass-rings
+(or scan the QR code in the video)
+
+Made with Sound to Vision: https://soundtovision.com
+#soundtovision #musicvisualizer
+
+# Tags (comma separated, 500 characters in all)
+music visualizer, audio reactive, sound to vision, ...
+
+# Privacy: private
+```
+
+Written by the session from the manifest, `release.txt` and your earlier `youtube_*.md` notes here
+(their style), with the link always in it: the upload step refuses a description without it.
+
+### 3.5 Review (the stop)
+The session stops after `draft` and tells you the file: `stov-releases/<release>/youtube.md` (open it
+on the MacBook through the mount), with the rendered video's path to watch. You edit it, then say
+**go** in the chat. `release.py approve` then reads `youtube.md` again, checks it (title length, the
+link present, tags' length), stores it in the manifest and its SHA-256 as `approved_sha256`. `upload`
+refuses unless the file is unchanged since approval, so nothing goes up that you haven't seen. The
+session never approves without your go in the chat.
+
+### 3.6 Upload (YouTube Data API v3)
+`live/youtube.py` (plain `urllib`, no Google libraries):
+
+- **OAuth client**: you create a Google Cloud project, enable *YouTube Data API v3*, make an OAuth
+  client of type *Desktop app*, and save its JSON as `~/.config/stov-release/client_secret.json` on
+  the Mini. The consent screen in *Testing* with you as a test user works, but Google expires a test
+  app's refresh tokens after 7 days; *In production* (unverified, for your own use) keeps them.
+- **Sign in once**: `python3 live/youtube.py signin` prints a Google address you open on the
+  Mini (a loopback redirect to `127.0.0.1`, PKCE), you choose the channel and allow. Scope:
+  **`https://www.googleapis.com/auth/youtube.upload` only**. The refresh token is written to
+  `~/.config/stov-release/youtube_token.json` (mode 600), never printed, never in chat or git.
+- **Upload**: `videos.insert?uploadType=resumable&part=snippet,status`: the session URL is kept in
+  the manifest, so a dropped upload resumes (`PUT` with `Content-Range: bytes */<size>` to ask where it
+  got to). `snippet`: title, description, tags, `categoryId` (10 Music, or 28 Science & Technology),
+  `status.privacyStatus: private`, `selfDeclaredMadeForKids: false`, `containsSyntheticMedia: false`.
+  The video id and `https://youtu.be/<id>` go into the manifest.
+- **Quota**: 10,000 units a day per project by default; an upload (`videos.insert`) costs about 1,600:
+  about 6 uploads a day (I'll check the current figure in the console's Quotas page when you set it up).
+- **Unverified projects**: Google locks videos uploaded through an API project that hasn't passed its
+  audit (created after July 2020) as **private**, and they can't be made public, even in Studio, until
+  the project passes the *YouTube API Services audit* (a form; Google reviews it). So: upload private
+  always; publish in Studio once you're happy. Until the audit passes, the first upload will tell us
+  whether it's locked; if so, the fallback is that you upload in Studio by hand with the approved
+  `youtube.md`, and give me the address for step 7.
+- Thumbnails (`thumbnails.set`) need the `youtube` scope too, so they're left to Studio.
+
+### 3.7 Link
+`python3 live/publish.py video v|p <code> --url https://youtu.be/<id> --title "<title>"`, then the
+link page is checked (publish.py does). Done once the video is public? A link to a private video
+shows "unavailable" on the page: so `link` waits until you say it's public (or you say set it anyway).
+
+## 4. Where the code goes (proposed; nothing created)
+
+| What | Where |
+|---|---|
+| Steps, manifest, drafts, review | web repo `live/release.py` (built in `live/`: no new folder) |
+| YouTube sign-in and upload | web repo `live/youtube.py` |
+| QR code (moved out of `wrap_visual.py`), the end card's | web repo `live/qr.py` |
+| End card and banner | web repo `live/end_card.py` (built) |
+| A project's `<code>.json` | in `release.py` (and `publish.py` keeps checking it) |
+| Render driver | soundtovision-pro `tools/release_render.py`, with the app start-up shared with the tests as `tests/e2e/app_session.py` |
+| Tests | web repo `tests/test_release.py` (manifest, steps rerun, approve, upload against a stand-in server); soundtovision-pro `tests/e2e/test_release_render.py` (a short visual and a short project rendered with the end card, the QR decoded from a frame) |
+| Docs | `live/release.py`'s docstring; a paragraph in `live/visuals/README.md` and `live/projects/README.md` |
+| Secrets | `~/.config/stov-release/` on the Mini only (client secret, refresh token) |
+
+## 5. Build order (each step tested before the next; I ask before committing, and push after)
+
+1. `live/qr.py` + the end card's QR code; `release.py` with the manifest, `wrap` (visual and project) and
+   `status`; tests. Nothing external.
+2. `publish` through `release.py` (`--dry-run` first; a real publish only when you say).
+3. `release_render.py`: a short test render of a visual and of a project, widescreen and Short; the
+   QR read back from a frame.
+4. `draft`, `approve` and the review stop.
+5. `youtube.py`: sign-in (you), then one private test upload when you say.
+6. `link`, then one whole release end to end.
+
+## 6. Brand identity: suggestions
+
+The aim (yours): every Short and video recognisably Sound to Vision, scanned or not.
+
+1. **The same open** (chosen: the corner globe, built): the first second matters most on Shorts, so
+   no intro; instead the banner early (4 s) and a small white globe in one corner for the whole video
+   (40% opaque), as TV channels do. The globe is already the QR code's centre and the end card's logo.
+2. **The same end**: the end card always 5 s, the same layout and words; a short sound at its start
+   (a "sound logo", 1–2 s, the same every time) would make it recognisable with eyes closed. It would
+   be mixed over the design's music, so you'd choose or make it.
+3. **The same words**: titles in one form, e.g. `Bass Rings · music-reactive visual | Sound to Vision`,
+   and the same first line and hashtags in every description (`#soundtovision` first); the draft step
+   writes them so.
+4. **A series**: Shorts in a playlist ("SToV visuals"), numbered (`#12`) on the end card and in the
+   title, so each one points at the others; a Short can link one related video (Studio) – the
+   widescreen version of the same design.
+5. **Widescreen end screens**: YouTube lets a widescreen video (not a Short) end with clickable
+   Subscribe and next-video buttons (Studio, the last 5–20 s). They go over the picture, so the
+   widescreen card could leave them room (the code and text kept to the left half) if you'd use them.
+6. **A pinned comment** with the link (clickable, unlike a Short's description): the API needs the
+   wider `youtube.force-ssl` scope for that, so I'd leave it to you in Studio unless you want it.
+7. **The channel's own watermark** (Studio, Branding): YouTube shows it over every widescreen video with
+   a Subscribe button when clicked; the globe would do. Not shown on Shorts.
+8. **Colours**: white on black with the one red, always; the designs bring their own colour, so the
+   branding stays monochrome and the same.
+
+## Questions
+
+1. **Release folder**: `~/Documents/stov-releases/` (MacBook: `/Volumes/dominicwaithe/Documents/stov-releases/`), OK to create it?
+2. **A visual's video**: what music (your own songs in the folder, or demo tracks, or both), and how
+   long? On a Short, does the visual fill the width (centred) or cover the page (cropped)?
+3. **The end card and banner**: 5 s for the card, over black after the design ends (not over its last
+   seconds)? The banner from 4 s for 6 s, or more than once (e.g. again halfway)? Any more of
+   section 6 (a sound logo, numbering, room for end screens)? The corner globe is in.
+4. ~~Python package~~: done, `segno` is in `soundtovision-pro/.venv` on the Mini.
+5. **Render settings by default**: 1080p 30 fps h264 for both? Or 4K for widescreen?
+6. **YouTube**: which channel; do you already have a Google Cloud project for it? Category Music (10)
+   or Science & Technology (28)? Shall I prepare the API audit form's answers for you?
+7. **Upload and publish**: always private and you publish in Studio, then `link` runs once you say it's
+   public. OK?
+8. **Code locations**: `live/release.py`, `live/qr.py` (and next `live/youtube.py`) in the web repo,
+   `tools/release_render.py` in soundtovision-pro, OK?
+9. ~~Commit step 1~~: done (0b87f199).
