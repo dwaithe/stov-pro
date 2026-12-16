@@ -1,7 +1,9 @@
 # Release pipeline on the Mac mini: plan
 
 From a design made on the MacBook to a published link and a YouTube video pointing at it.
-Status: **step 1 built and committed** (2026-12-16, web repo 0b87f199: `live/qr.py`, `live/release.py`
+Status: **steps 1 and 2 built and committed** (step 2: `publish` in `release.py`; the plain run only
+ever does a dry run of it; checked as a dry run with the real `stov-publish` profile, 2026-12-16).
+Step 1 (2026-12-16, web repo 0b87f199: `live/qr.py`, `live/release.py`
 with the manifest, `wrap` and `status`, `live/end_card.py`, `tests/test_release.py`). `segno` is installed in
 the Mini's `soundtovision-pro/.venv`, which runs the pipeline and its tests. Questions for you are at the end.
 
@@ -100,6 +102,8 @@ python3 live/release.py <folder> --redo render                          # one st
 profile `stov-publish` exists on the Mini, `aws` is `/opt/homebrew/bin/aws`, so the session runs it in a
 login shell). A code already published stops the step: it never adds `--replace` itself; it asks you.
 Published before rendering, so the QR code in the video works from the first view.
+Built: `release.py <folder> publish [--replace]`; the plain run stops at publish after a dry run
+(`--dry-run` by hand), so nothing goes out unless the step is named. The sent keys go in the manifest.
 
 ### 3.3 Render (the renderer)
 
