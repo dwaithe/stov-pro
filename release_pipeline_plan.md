@@ -1,23 +1,27 @@
 # Release pipeline on the Mac mini: plan
 
 From a design made on the MacBook to a published link and a YouTube video pointing at it.
-Status: **steps 1 and 2 built and committed** (step 2: `publish` in `release.py`; the plain run only
-ever does a dry run of it; checked as a dry run with the real `stov-publish` profile, 2026-12-16).
-Step 1 (2026-12-16, web repo 0b87f199: `live/qr.py`, `live/release.py`
-with the manifest, `wrap` and `status`, `live/end_card.py`, `tests/test_release.py`). `segno` is installed in
-the Mini's `soundtovision-pro/.venv`, which runs the pipeline and its tests. Questions for you are at the end.
+Status: **all built and committed** (2026-12-16). Web repo: `live/release.py`, `live/qr.py`,
+`live/end_card.py`, `live/youtube.py` and their tests (bb497666); SToV-Pro: `tools/release_render.py`,
+`tools/read_qr.swift`, `tests/e2e/app_session.py` (5b8349a). Checked on the Mini: a visual (widescreen and
+Short) and a project rendered with their branding, the end card's QR code read back from the video; the
+whole chain up to the review; publish as a dry run with the real `stov-publish` profile. **Not yet done
+for real:** a publish, and an upload (it needs the Google Cloud setup and your sign-in, section 7).
+Questions for you are at the end.
 
 ```
 MacBook                         Mac mini (a Claude session, step by step)
 -------                         -----------------------------------------------------------------
 export design  ──►  release   1 wrap      visual: wrap_visual.py   project: writes <code>.json
-+ song (visual)     folder    2 publish   live/publish.py  (S3 + CloudFront, profile stov-publish)
-+ release.txt                 3 render    SToV-Pro, test mode, end card added as a clip
-                              4 draft     YouTube title, description (with the link), tags
-                              5 REVIEW    stops: you edit youtube.md, then say go
++ song (visual)     folder    2 render    SToV-Pro, test mode; globe, banner and end card as clips
++ release.txt                 3 draft     youtube.md: title, description (with the link), tags
+                              4 REVIEW    stops: you watch the video, edit youtube.md, say go (approve)
+                              5 publish   live/publish.py  (S3 + CloudFront, profile stov-publish)
                               6 upload    YouTube Data API v3, resumable, private
-                              7 link      publish.py video v|p <code> --url ... --title ...
+                              7 link      once it's public: the link page's video
 ```
+Publishing moved after the review (it was before the render): nothing goes out before you've seen the
+video. The plain run (`release.py <folder>`) does 1-3 and stops; 4-7 are each named.
 
 ## 1. The release folder
 
@@ -249,7 +253,7 @@ session never approves without your go in the chat.
 link page is checked (publish.py does). Done once the video is public? A link to a private video
 shows "unavailable" on the page: so `link` waits until you say it's public (or you say set it anyway).
 
-## 4. Where the code goes (proposed; nothing created)
+## 4. Where the code goes (built)
 
 | What | Where |
 |---|---|
@@ -300,6 +304,55 @@ The aim (yours): every Short and video recognisably Sound to Vision, scanned or 
 8. **Colours**: white on black with the one red, always; the designs bring their own colour, so the
    branding stays monochrome and the same.
 
+## 7. Running a release (as built)
+
+On the Mini, in the web repo, with SToV-Pro closed (port 6543) and you logged in at the Mini's console:
+
+```bash
+cd ~/Documents/xprojects/soundtovision
+PY=../soundtovision-pro/.venv/bin/python          # (it has segno, Playwright and pytest)
+$PY live/release.py ~/Documents/stov-releases/<release>            # wrap, render, draft; stops for you
+$PY live/release.py ~/Documents/stov-releases/<release> approve    # after you've watched it and edited youtube.md
+$PY live/release.py ~/Documents/stov-releases/<release> publish    # (publish --dry-run first, if you like)
+$PY live/release.py ~/Documents/stov-releases/<release> upload     # private
+$PY live/release.py ~/Documents/stov-releases/<release> link       # once you've made it public in Studio
+$PY live/release.py ~/Documents/stov-releases/<release> status
+```
+
+A render takes about 20 s for a short design (a 30 s project: 25 s) and runs under `caffeinate`. Its log
+is `out/render.log` and the app's `out/render-app.log`; `out/render.json` says what was checked.
+`--redo <step>` does one again; a new render or draft needs approving again.
+
+**Google Cloud setup (once, about 10 minutes, free; no billing account needed):**
+1. console.cloud.google.com, the project list, **New project**: e.g. "SToV releases".
+2. **APIs & Services, Library**: "YouTube Data API v3", **Enable**.
+3. **Google Auth Platform** (the OAuth consent screen), **Get started**: app name "SToV releases", your
+   support email, audience **External**, your contact email. Then **Audience, Publish app** (In
+   production: a Testing app's sign-in expires after 7 days). It stays unverified: that's fine for your
+   own use (the sign-in shows "Google hasn't verified this app": Advanced, then continue).
+   **Data Access, Add or remove scopes**: only `.../auth/youtube.upload`.
+4. **Clients, Create client**: type **Desktop app**, any name, Create, **Download JSON**.
+5. On the Mini: save it as `~/.config/stov-release/client_secret.json`
+   (`mkdir -p ~/.config/stov-release && chmod 700 ~/.config/stov-release`).
+6. Sign in, at the Mini (or over Screen Sharing: the sign-in comes back to the Mini's own browser):
+   `$PY live/youtube.py signin`, choose the account that owns **odlogo** (and the odlogo channel, if
+   it asks), allow uploading. `$PY live/youtube.py status` says it's signed in. The token never leaves
+   the Mini and isn't printed.
+7. Later, to publish uploads directly: the *YouTube API Services Audit and Quota Extension Form*
+   (until it passes, API uploads stay private: make them public in Studio, which works only after the
+   audit; until then, upload by hand in Studio with the approved `youtube.md`, and `link` with its
+   address set in `release.json`'s `youtube.url`).
+
+**Found while building:**
+- The Mini needs `STOV_NATIVE_DIR` for the native renderer (main.js's default is the MacBook's mount):
+  `release_render.py` sets it to `~/Documents/xprojects/node_stov_swift` when it's there.
+- SToV draws a PNG's own part-clear white too bright (it blends as if premultiplied): the globe at 40%
+  came out solid white. The globe is now drawn solid and faded by its clip's alpha. Your own pictures
+  with soft white edges or glows would show the same (a renderer fix: follow-up).
+- The lower-left banner covers a project's own lower titles for its 6 seconds (seen on the promo).
+- SToV-Pro's checkout has no `public/dist/app.js` (the built editor): the render builds the editor from
+  the web repo's `scripts/`, as the tests do, so it renders with the web repo's current code.
+
 ## Questions
 
 1. ~~Release folder~~: made, `~/Documents/stov-releases/`.
@@ -317,6 +370,6 @@ The aim (yours): every Short and video recognisably Sound to Vision, scanned or 
    there. Shall I prepare the API audit form's answers too (so uploads can be made public)?
 7. **Upload and publish**: always private and you publish in Studio, then `link` runs once you say it's
    public. OK?
-8. **Code locations**: `live/release.py`, `live/qr.py` (and next `live/youtube.py`) in the web repo,
-   `tools/release_render.py` in soundtovision-pro, OK?
+8. ~~Code locations~~: built where proposed (`live/release.py`, `qr.py`, `end_card.py`, `youtube.py` in the
+   web repo; `tools/release_render.py` in soundtovision-pro).
 9. ~~Commit step 1~~: done (0b87f199).
