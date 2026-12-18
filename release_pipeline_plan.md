@@ -343,6 +343,37 @@ is `out/render.log` and the app's `out/render-app.log`; `out/render.json` says w
    audit; until then, upload by hand in Studio with the approved `youtube.md`, and `link` with its
    address set in `release.json`'s `youtube.url`).
 
+**Instagram (the `reel` and `instagram` steps, after YouTube's; they need the review and publish only):**
+
+```bash
+$PY live/release.py ~/Documents/stov-releases/<release> reel        # the cut asking LIKE & FOLLOW, and instagram.md
+$PY live/release.py ~/Documents/stov-releases/<release> instagram   # posts it: PUBLIC AT ONCE
+```
+
+`reel` renders `out/<code>-reel.mp4` (the same video, LIKE & FOLLOW on the banner and end card, its sound
+AAC 48 kHz and its moov atom first, as Instagram asks) and writes `instagram.md`, the caption (no
+clickable links on Instagram: the QR code and the address, "link in bio"; written once, so your edits
+stay). `instagram` puts the reel on the site at `live/reels/<code>.mp4` (Instagram fetches it from a
+public address) and posts it through Meta's API (`live/instagram.py`, v27.0): a container, processed,
+published. There's no private stage: watch the reel first. A run cut short goes on from its container.
+The token says which API: a **Unified login** token (newer apps; graph.facebook.com, the account found
+with `me/assigned_instagram_accounts`) or an **Instagram login** one (older apps; graph.instagram.com).
+
+**Meta setup (once, free), as done 2026-12-18:**
+1. The Instagram account a **Business** or **Creator** one.
+2. developers.facebook.com (it needs a Facebook login; Business Settings' "Connect an app ID" only links
+   apps), **Create app**, use case **Manage messaging & content on Instagram**, in your business
+   portfolio.
+3. **Use cases, Customize, API setup with Unified login** (new apps no longer offer "with Instagram
+   login"; avoid "with Facebook login", which needs a Page). Add your Instagram account (it must be in the
+   business portfolio), with `instagram_basic` and `instagram_content_publish`.
+4. Generate the token (choose one that never expires, if offered).
+5. On the Mini: `$PY live/instagram.py save-token` and paste it (it isn't shown or printed; it's checked
+   with Meta and kept in `~/.config/stov-release/instagram_token.json`, mode 600). If the token reaches
+   several accounts, `save-token <username>`. `$PY live/instagram.py status` says for which account.
+6. An Instagram-login token lasts 60 days and is renewed by use; a Unified-login one lasts as its
+   configuration said. Posting is limited to 100 reels a day.
+
 **Found while building:**
 - The Mini needs `STOV_NATIVE_DIR` for the native renderer (main.js's default is the MacBook's mount):
   `release_render.py` sets it to `~/Documents/xprojects/node_stov_swift` when it's there.
