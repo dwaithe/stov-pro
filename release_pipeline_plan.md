@@ -374,6 +374,22 @@ with `me/assigned_instagram_accounts`) or an **Instagram login** one (older apps
 6. An Instagram-login token lasts 60 days and is renewed by use; a Unified-login one lasts as its
    configuration said. Posting is limited to 100 reels a day.
 
+**On a schedule** (`live/release_queue.py`): `~/Documents/stov-releases/instagram-queue.txt` has a line a
+reel, `2026-12-19 18:00  constellation` (a line is the approval to post it then, public at once; `#` it
+out to hold it back). A launchd job (`com.soundtovision.instagram-queue`, `release_queue.py install`)
+runs `release_queue.py run` at 18:00 each day, or on waking if the Mini slept through it: it posts the
+earliest due reel not yet posted, one a run, logged to `instagram-queue.log`. `release_queue.py show`
+lists the queue. macOS keeps background jobs out of ~/Documents, and Full Disk Access for Python didn't
+let it in (Xcode's Python, by path or as Python.app), so the job opens a small applet,
+`~/.config/stov-release/SToV Instagram Queue.app` (built by `install`, no Dock icon), which runs the queue;
+macOS asked once to let it into Documents. Rebuilding it (only when its command changes) loses that.
+
+**The YouTube playlist** (`playlist`, after `upload`; `live/youtube.py`): the video added to the channel's
+"Sound To Vision" playlist (found by name; `STOV_YOUTUBE_PLAYLIST` says another), once. It needs the
+`youtube` permission rather than `youtube.upload` alone, so the sign-in was redone on 2026-12-18; an
+upload-only sign-in still uploads, and `playlist` says to sign in again. The nine releases so far were
+added then, in release order.
+
 **Found while building:**
 - The Mini needs `STOV_NATIVE_DIR` for the native renderer (main.js's default is the MacBook's mount):
   `release_render.py` sets it to `~/Documents/xprojects/node_stov_swift` when it's there.
