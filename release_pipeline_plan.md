@@ -392,6 +392,10 @@ description has the "About Reactive Visuals" text (`ABOUT_VISUALS` in `live/rele
 upload-only sign-in still uploads, and `playlist` says to sign in again. The nine releases so far were
 added then, in release order.
 
+**The playlist on the link pages:** every visual's page (`v.php`) links to the Reactive Visuals playlist, from
+the template, so a deployment covers them all and nothing is run per release. `link` (a page naming its own
+video) is optional since 2026-12-19: only when named, and nothing waits for it.
+
 **Found while building:**
 - The Mini needs `STOV_NATIVE_DIR` for the native renderer (main.js's default is the MacBook's mount):
   `release_render.py` sets it to `~/Documents/xprojects/node_stov_swift` when it's there.
