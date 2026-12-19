@@ -385,7 +385,9 @@ let it in (Xcode's Python, by path or as Python.app), so the job opens a small a
 macOS asked once to let it into Documents. Rebuilding it (only when its command changes) loses that.
 
 **The YouTube playlist** (`playlist`, after `upload`; `live/youtube.py`): the video added to the channel's
-"Sound To Vision" playlist (found by name; `STOV_YOUTUBE_PLAYLIST` says another), once. It needs the
+"Sound To Vision" playlist, and a reactive visual's to "Reactive Visuals" too (found by name;
+`STOV_YOUTUBE_PLAYLIST` and `STOV_YOUTUBE_VISUALS_PLAYLIST` say others), once each. A visual's
+description has the "About Reactive Visuals" text (`ABOUT_VISUALS` in `live/release.py`). It needs the
 `youtube` permission rather than `youtube.upload` alone, so the sign-in was redone on 2026-12-18; an
 upload-only sign-in still uploads, and `playlist` says to sign in again. The nine releases so far were
 added then, in release order.
