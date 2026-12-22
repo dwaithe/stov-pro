@@ -261,6 +261,7 @@ shows "unavailable" on the page: so `link` waits until you say it's public (or y
 | YouTube sign-in and upload | web repo `live/youtube.py` |
 | QR code (moved out of `wrap_visual.py`), the end card's | web repo `live/qr.py` |
 | End card and banner | web repo `live/end_card.py` (built) |
+| Sets: several visuals on a phone in one short video | web repo `live/release_set.py`, `live/phone.png` |
 | A project's `<code>.json` | in `release.py` (and `publish.py` keeps checking it) |
 | Render driver | soundtovision-pro `tools/release_render.py`, with the app start-up shared with the tests as `tests/e2e/app_session.py` |
 | Tests | web repo `tests/test_release.py` (manifest, steps rerun, approve, upload against a stand-in server); soundtovision-pro `tests/e2e/test_release_render.py` (a short visual and a short project rendered with the end card, the QR decoded from a frame) |
@@ -352,7 +353,7 @@ $PY live/release.py ~/Documents/stov-releases/<release> instagram   # posts it: 
 
 `reel` renders `out/<code>-reel.mp4` (the same video, LIKE & FOLLOW on the banner and end card, its sound
 AAC 48 kHz and its moov atom first, as Instagram asks) and writes `instagram.md`, the caption (no
-clickable links on Instagram: the QR code and the address, "link in bio"; written once, so your edits
+clickable links on Instagram: "link in bio" for the app, and the visual's address; written once, so your edits
 stay). `instagram` puts the reel on the site at `live/reels/<code>.mp4` (Instagram fetches it from a
 public address) and posts it through Meta's API (`live/instagram.py`, v27.0): a container, processed,
 published. There's no private stage: watch the reel first. A run cut short goes on from its container.
@@ -374,9 +375,30 @@ with `me/assigned_instagram_accounts`) or an **Instagram login** one (older apps
 6. An Instagram-login token lasts 60 days and is renewed by use; a Unified-login one lasts as its
    configuration said. Posting is limited to 100 reels a day.
 
+**Sets, the way to Instagram since 2026-12-22** (`live/release_set.py`): single visuals are too specific there, so
+up to four, each released already, go in one 28 s video. A release folder with only a `release.txt`:
+
+```
+name: New Year Countdowns
+set: digitalCountdown, flapBoardCountdown, watchCountdown, drammaticCountdown
+about: New Year's countdowns on your iPhone, moving to your music. ...
+lines: New Year's countdowns | on your iPhone
+settings: Start number = 20, Duration s = 20
+```
+
+`set` names the visuals' release folders (2 to 4, tall ones). Four lines of text, 5 s each, each with another
+visual playing on the phone; then each one's QR code, name and link for 2 s. `lines` replaces the first lines
+(up to three, 52 characters each, `|` breaks one); the last says where the app is: "link in bio" on Instagram,
+soundtovision.com/app (the App Store page) on YouTube. `start: 5` begins 5 s into the song, for a visual that
+opens slowly. `settings` changes the visuals' own settings for this video only: countdowns all from 20 count
+on from one to the next. The steps and commands are the same, with nothing to `publish`: SToV-Pro renders each
+visual alone once (`out/plain/`, about 30 s each, kept while nothing about it changes), and ffmpeg joins them
+for YouTube and again for the reel. The wording everywhere is for DJs, musicians and parties, not "reactive
+asset", and Instagram captions have five hashtags.
+
 **On a schedule** (`live/release_queue.py`): `~/Documents/stov-releases/instagram-queue.txt` has a line a
 reel, `2026-12-19 18:00  constellation` (a line is the approval to post it then, public at once; `#` it
-out to hold it back). A launchd job (`com.soundtovision.instagram-queue`, `release_queue.py install`)
+out to hold it back; the nine single reels left on 2026-12-22 are held, condensed into two sets). A launchd job (`com.soundtovision.instagram-queue`, `release_queue.py install`)
 runs `release_queue.py run` at 18:00 each day, or on waking if the Mini slept through it: it posts the
 earliest due reel not yet posted, one a run, logged to `instagram-queue.log`. `release_queue.py show`
 lists the queue. macOS keeps background jobs out of ~/Documents, and Full Disk Access for Python didn't
